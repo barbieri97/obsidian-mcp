@@ -286,21 +286,28 @@ class NoteWriter:
                 raise OutcomeUnknown(f'The text was not found at the end of "{path}"; read it.')
         return path
 
+    # --- vault settings -------------------------------------------------------------------
+
+    def settings(self, name: str) -> dict | None:
+        """A settings file under .obsidian: {} if absent, None if unreadable.
+
+        The CLI offers no way to read these preferences, so the file is read directly.
+        """
+        root = Path(self.cli.run("vault", "info=path").strip())
+        try:
+            data = json.loads((root / ".obsidian" / name).read_text("utf-8"))
+        except FileNotFoundError:
+            return {} if root.is_dir() else None
+        except (OSError, ValueError):
+            return None
+        return data if isinstance(data, dict) else None
+
     # --- trash ----------------------------------------------------------------------------
 
     def require_trash(self) -> None:
-        """Refuse when the vault is set to delete files permanently.
-
-        The CLI offers no way to read this preference, so its settings file is read directly.
-        """
-        root = Path(self.cli.run("vault", "info=path").strip())
-        settings = root / ".obsidian" / "app.json"
-        try:
-            option = json.loads(settings.read_text("utf-8")).get("trashOption", "system")
-        except FileNotFoundError:
-            option = "system" if root.is_dir() else None
-        except (OSError, ValueError, AttributeError):
-            option = None
+        """Refuse when the vault is set to delete files permanently."""
+        settings = self.settings("app.json")
+        option = None if settings is None else settings.get("trashOption", "system")
         if option not in ("system", "local"):
             raise ObsidianError(
                 "Refused: this vault deletes files permanently, or its setting could not be read. "

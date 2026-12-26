@@ -205,7 +205,8 @@ def test_excalidraw():
     async def scenario(s):
         if (await s.client.call_tool("excalidraw_info", {})).is_error:
             pytest.skip("the Excalidraw plugin is not available")
-        assert "jsonSchema" in await s.ok("excalidraw_info", topic="schema", action="create")
+        schema = await s.ok("excalidraw_info", topic="schema", action="create")
+        assert "jsonSchema" in schema and "defaultFolder" in schema
         path = f"{s.folder}/d.excalidraw.md"
         box = {"type": "rectangle", "width": 200, "height": 80, "y": 0}
         elements = [

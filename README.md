@@ -83,6 +83,7 @@ Não há comando genérico, `eval`, comandos de desenvolvedor, execução de scr
 - `trash_note` lê `.obsidian/app.json` e recusa se o vault estiver configurado para excluir permanentemente. Pastas de configuração com outro nome não são reconhecidas.
 - `template` não pode ser combinado com `content`.
 - Pedidos grandes ao Excalidraw passam por uma nota temporária `mcp-request-*.md`, que vai para a lixeira em seguida.
+- A CLI do Excalidraw não aplica a pasta padrão de desenhos. O servidor a lê nas configurações do plugin e a informa ao assistente, que escolhe o caminho; você pode pedir outra pasta.
 - Editar um desenho exige que ele esteja aberto. A edição é recusada se ele mudou desde a última leitura.
 - A CLI real foi testada só no Windows. Em macOS e Linux, apenas com uma CLI simulada.
 

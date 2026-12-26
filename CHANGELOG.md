@@ -4,6 +4,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `excalidraw_info` reports `defaultFolder`, the folder set in the plugin for new drawings.
+
+### Fixed
+
+- Drawings were created in `Drawings` because the tool description used it as an example.
+
 ## [0.1.0]
 
 ### Added

@@ -83,6 +83,7 @@ There is no generic command, `eval`, developer command, script execution, or plu
 - `trash_note` reads `.obsidian/app.json` and refuses if the vault is set to delete permanently. Configuration folders with another name are not recognized.
 - `template` cannot be combined with `content`.
 - Large Excalidraw requests go through a temporary note, `mcp-request-*.md`, which is then moved to the trash.
+- The Excalidraw CLI does not apply the default drawing folder. The server reads it from the plugin's settings and tells the assistant, which chooses the path; you can ask for another folder.
 - Editing a drawing requires it to be open. The edit is refused if the drawing changed since it was last read.
 - The real CLI was tested on Windows only. macOS and Linux were tested only with a simulated CLI.
 

@@ -158,6 +158,32 @@ def test_excalidraw_unavailable(fake, monkeypatch):
     assert fake.ok("read_note", path="n.md")["content"] == "x"
 
 
+@pytest.mark.parametrize(
+    "settings,expected",
+    [
+        ('{"folder": "Meus Desenhos/2026/"}', "Meus Desenhos/2026"),
+        ('{"folder": ""}', ""),
+        ('{"folder": "/"}', ""),
+        ('{"folder": "../out"}', None),
+        ('{"folder": 3}', None),
+        ("{broken", None),
+        (None, None),
+    ],
+)
+def test_excalidraw_default_folder(fake, settings, expected):
+    if settings is not None:
+        fake.put(".obsidian/plugins/obsidian-excalidraw-plugin/data.json", settings)
+    status = fake.ok("excalidraw_info")
+    assert status["defaultFolder"] == expected and status["ready"] is True
+
+
+def test_excalidraw_default_folder_in_create_schema(fake):
+    fake.put(".obsidian/plugins/obsidian-excalidraw-plugin/data.json", '{"folder": "Art"}')
+    schema = fake.ok("excalidraw_info", topic="schema", action="create")
+    assert schema["defaultFolder"] == "Art" and "jsonSchema" in schema
+    assert "defaultFolder" not in fake.ok("excalidraw_info", topic="schema", action="apply")
+
+
 def test_excalidraw_create(fake):
     result = fake.ok("excalidraw_create", path="d.excalidraw.md", elements=[RECT])
     assert result["persistence"] == "saved" and result["idMap"] == {"a": "real1"}

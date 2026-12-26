@@ -19,7 +19,7 @@ from ..cli import MAX_ARG_BYTES, ObsidianCLI, arg_bytes
 from ..content import NoteWriter
 from ..errors import CommandNotFound, ObsidianError, OutcomeUnknown
 from ..output import MAX_CHARS
-from ..paths import drawing_path, file_path, is_drawing
+from ..paths import drawing_path, file_path, folder_path, is_drawing
 from .common import DESTRUCTIVE, READ, WRITE
 
 log = logging.getLogger("obsidian_mcp")
@@ -34,7 +34,7 @@ UNAVAILABLE = (
 
 Drawing = Annotated[
     str,
-    Field(description="Exact drawing path from the vault root, e.g. Drawings/Flow.excalidraw.md"),
+    Field(description="Exact drawing path from the vault root, e.g. Folder/Flow.excalidraw.md"),
 ]
 View = Annotated[
     str | None, Field(description="viewId; needed only if the drawing is open in several tabs")
@@ -85,6 +85,20 @@ class Excalidraw:
                 )
             raise ExcalidrawError(error.get("code", "ERROR"), " ".join(parts))
         return reply
+
+    def default_folder(self) -> str | None:
+        """Folder the plugin is set to use for new drawings; "" is the root, None is unknown.
+
+        The plugin's CLI neither applies nor reports this preference.
+        """
+        settings = self.notes.settings(f"plugins/{PLUGIN}/data.json")
+        folder = settings.get("folder") if settings else None
+        if not isinstance(folder, str):
+            return None
+        try:
+            return folder_path(folder) or ""
+        except ObsidianError:
+            return None
 
     def schema(self, action: str) -> dict[str, Any]:
         if action not in self._schemas:
@@ -180,13 +194,18 @@ def register_read(mcp: MCPServer, cli: ObsidianCLI) -> Excalidraw:
     ) -> dict[str, Any]:
         """Ask the Excalidraw plugin for its status, commands, or the schema of one command.
 
-        Read the create or apply schema before the first drawing or edit.
+        Read the create or apply schema before the first drawing or edit. The status and the create
+        schema include defaultFolder, the folder this vault uses for new drawings ("" is the root).
         """
         if topic == "schema":
             if action is None:
                 raise ObsidianError("topic=schema needs an action, e.g. create or apply.")
-            return draw.schema(action)
-        return draw.call(topic).get("data") or {}
+            data = draw.schema(action)
+        else:
+            data = draw.call(topic).get("data") or {}
+        if topic == "status" or action == "create":
+            return {"defaultFolder": draw.default_folder(), **data}
+        return data
 
     @mcp.tool(annotations=READ)
     def excalidraw_inspect(
@@ -273,6 +292,9 @@ def register_write(mcp: MCPServer, draw: Excalidraw) -> None:
         template: Annotated[str | None, Field(description="Existing drawing to start from")] = None,
     ) -> dict[str, Any]:
         """Create a new drawing; never overwrites. idMap links your IDs to the real element IDs.
+
+        Unless the user names a folder, use defaultFolder from excalidraw_info; paths in the
+        plugin's examples are only illustrations.
 
         Example element: {"id":"a","type":"rectangle","x":0,"y":0,"width":200,"height":80,
         "label":{"text":"Start"}}. Arrows bind with "start":{"id":"a"} and "end":{"id":"b"}.
