@@ -12,7 +12,7 @@ Servidor MCP local que dá a um assistente acesso a **um** vault do Obsidian, us
 
 ## Instalação
 
-Não há o que instalar à parte: o `uvx` baixa e executa o servidor. Troque `<url>` pelo endereço deste repositório.
+Não há o que instalar à parte: o `uvx` baixa e executa o servidor.
 
 ### Claude Desktop
 
@@ -23,7 +23,7 @@ Em **Configurações → Desenvolvedor → Editar configuração**, adicione ao 
   "mcpServers": {
     "obsidian": {
       "command": "uvx",
-      "args": ["--from", "git+<url>", "obsidian-mcp"],
+      "args": ["--from", "git+https://github.com/barbieri97/obsidian-mcp", "obsidian-mcp"],
       "env": {
         "OBSIDIAN_VAULT": "Meu Vault",
         "OBSIDIAN_READ_ONLY": "true"
@@ -38,7 +38,7 @@ Se o `uvx` não for encontrado, use o caminho completo dele (`which uvx` ou `whe
 ### Claude Code
 
 ```sh
-claude mcp add obsidian -e OBSIDIAN_VAULT="Meu Vault" -e OBSIDIAN_READ_ONLY=true -- uvx --from git+<url> obsidian-mcp
+claude mcp add obsidian -e OBSIDIAN_VAULT="Meu Vault" -e OBSIDIAN_READ_ONLY=true -- uvx --from git+https://github.com/barbieri97/obsidian-mcp obsidian-mcp
 ```
 
 Os exemplos começam em somente leitura. Remova `OBSIDIAN_READ_ONLY` quando quiser permitir escrita.

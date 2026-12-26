@@ -10,6 +10,9 @@ authors = [{ name = "barbieri97" }]
 keywords = ["mcp", "obsidian", "excalidraw"]
 dependencies = ["mcp[cli]>=2.4,<3", "jsonschema>=4.20"]
 
+[project.urls]
+Repository = "https://github.com/barbieri97/obsidian-mcp"
+
 [project.scripts]
 obsidian-mcp = "obsidian_mcp.__main__:main"
 
