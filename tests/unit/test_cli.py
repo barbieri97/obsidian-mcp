@@ -78,12 +78,11 @@ def test_unknown_command(fake, monkeypatch):
 
 
 def test_argument_limit_is_in_bytes(fake):
-    room = MAX_ARG_BYTES - len("path=")
-    with pytest.raises(ObsidianError, match="not found"):
-        fake.cli().run("read", "path=" + "a" * room)
+    room = MAX_ARG_BYTES - len("query=")
+    assert fake.cli().run("search", "query=" + "a" * room).strip() == "No matches found."
     before = len(fake.calls())
     with pytest.raises(ObsidianError, match="4095"):
-        fake.cli().run("read", "path=" + "é" * (room // 2 + 1))
+        fake.cli().run("search", "query=" + "é" * (room // 2 + 1))
     assert len(fake.calls()) == before
 
 
