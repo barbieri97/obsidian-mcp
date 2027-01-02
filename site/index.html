@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>obsidian-mcp: suas notas no assistente, sem abrir a pasta</title>
+<meta name="description" content="Servidor MCP local que dá a um assistente acesso a um vault do Obsidian e aos desenhos do Excalidraw, sem entregar a pasta de arquivos. Código aberto, licença MIT.">
+<meta name="theme-color" content="#f1f5f8">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="obsidian-mcp">
+<meta property="og:title" content="Suas notas no assistente, sem abrir a pasta">
+<meta property="og:description" content="Servidor MCP local para um vault do Obsidian e para os desenhos do Excalidraw.">
+<meta property="og:image" content="/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Caixa de arquivo fechada, com uma folha saindo por uma abertura estreita.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/style.css">
+<script>
+// Decide antes da primeira pintura se a página usa o palco 3D, para o layout não mudar depois.
+(function (d, n) {
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var weak = (n.deviceMemory || 8) <= 2 || (n.hardwareConcurrency || 8) <= 2 || (n.connection && n.connection.saveData);
+  d.classList.add('js');
+  if (!calm && !weak && window.WebGL2RenderingContext) d.classList.add('gl');
+})(document.documentElement, navigator);
+</script>
+<script type="module" src="/js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+
+<header class="top">
+  <a class="brand" href="#abertura">obsidian-mcp</a>
+  <nav aria-label="Principal">
+    <a href="#fluxos">Fluxos</a>
+    <a href="#funcionalidades">Funcionalidades</a>
+    <a href="#perguntas">Perguntas</a>
+    <a href="https://github.com/barbieri97/obsidian-mcp">GitHub</a>
+  </nav>
+</header>
+
+<main id="conteudo">
+
+<div class="act act-open" data-scene="vault">
+  <section class="hero" id="abertura" data-step>
+    <h1>Suas notas no assistente, sem abrir a pasta</h1>
+    <p class="lead">Um servidor local que liga o assistente a um vault do Obsidian. Ele consulta e escreve notas e cria esquemas no Excalidraw por pedidos, sem receber a pasta de arquivos.</p>
+    <p class="actions">
+      <a class="button" href="#instalar">Instalar</a>
+      <a class="text-link" href="https://github.com/barbieri97/obsidian-mcp">Ver o código no GitHub</a>
+    </p>
+  </section>
+
+  <div class="stage">
+    <img class="poster" src="/assets/caixa.webp" width="900" height="900" fetchpriority="high"
+         alt="Caixa de arquivo fechada. Uma folha de notas sai pela abertura estreita na frente.">
+  </div>
+
+  <section class="problem" aria-labelledby="problema">
+    <div class="step" data-step>
+      <h2 id="problema">O problema de liberar a pasta</h2>
+      <p>Para usar suas notas, o assistente costuma precisar da pasta inteira. Com ela, lida direto com os arquivos e, conforme as permissões do aplicativo, pode alterar ou apagar qualquer um, até as configurações do vault.</p>
+    </div>
+    <div class="step" data-step>
+      <h3>Com o servidor, a pasta fica fechada</h3>
+      <p>O assistente faz um pedido, como buscar um termo ou ler uma nota. O Obsidian executa e devolve só a resposta. Itens ocultos, como <code>.obsidian</code>, são recusados.</p>
+    </div>
+    <div class="step" data-step>
+      <h3>O que ele ainda alcança</h3>
+      <p>O assistente pode pedir qualquer nota do vault configurado, e o texto lido vai para o modelo que você usa. O controle está em como ele acessa e no que pode fazer, não em esconder notas.</p>
+    </div>
+  </section>
+</div>
+
+<div class="flows" id="fluxos">
+  <h2 class="flows-title">Três usos, passo a passo</h2>
+  <div class="act act-flows" data-scene="fluxos">
+    <div class="stage" aria-hidden="true"></div>
+
+    <div class="flow-list">
+    <section class="flow" aria-labelledby="f1">
+      <h3 id="f1">Consultar as notas</h3>
+      <ol>
+        <li class="step" data-step>
+          <h4>Você pergunta</h4>
+          <p class="say">O que decidimos sobre a rega da horta?</p>
+        </li>
+        <li class="step" data-step>
+          <h4>O servidor busca</h4>
+          <p>A busca devolve o arquivo e as linhas que citam o termo.</p>
+          <p class="call"><code>search_notes_context</code> <span>“rega”</span></p>
+        </li>
+        <li class="step" data-step>
+          <h4>O assistente lê uma nota</h4>
+          <p>Só a nota pedida sai do vault.</p>
+          <p class="call"><code>read_note</code> <span>Reuniões/Horta 12 de novembro.md</span></p>
+        </li>
+        <li class="step" data-step>
+          <h4>Você recebe a resposta</h4>
+          <p class="reply">Rega às 7h e às 18h, em turnos por canteiro. Está em “Horta 12 de novembro”.</p>
+        </li>
+      </ol>
+      <figure><img src="/assets/nota.webp" width="1084" height="978" loading="lazy" alt="Nota “Horta 12 de novembro” aberta no Obsidian, com as decisões da reunião: rega às 7h e às 18h, em turnos por canteiro."></figure>
+    </section>
+
+    <section class="flow" aria-labelledby="f2">
+      <h3 id="f2">Criar um esquema</h3>
+      <ol>
+        <li class="step" data-step>
+          <h4>Você descreve</h4>
+          <p class="say">Desenhe o fluxo de rega da horta.</p>
+        </li>
+        <li class="step" data-step>
+          <h4>O assistente consulta o plugin</h4>
+          <p>O Excalidraw informa o formato aceito e a pasta padrão dos desenhos.</p>
+          <p class="call"><code>excalidraw_info</code> <span>create</span></p>
+        </li>
+        <li class="step" data-step>
+          <h4>O desenho é criado</h4>
+          <p>Formas, textos e setas viram elementos do Excalidraw.</p>
+          <p class="call"><code>excalidraw_create</code> <span>Excalidraw/Rega da horta.excalidraw.md</span></p>
+        </li>
+        <li class="step" data-step>
+          <h4>O esquema abre no Obsidian</h4>
+          <p>Você continua a edição à mão. Também dá para exportar em SVG ou PNG.</p>
+          <p class="call"><code>excalidraw_open</code></p>
+        </li>
+      </ol>
+      <figure><img src="/assets/desenho.webp" width="1084" height="978" loading="lazy" alt="Desenho aberto no Excalidraw, dentro do Obsidian: o reservatório alimenta a bomba, que leva água aos canteiros A e B."></figure>
+    </section>
+
+    <section class="flow" aria-labelledby="f3">
+      <h3 id="f3">Controlar a escrita</h3>
+      <ol>
+        <li class="step" data-step>
+          <h4>Comece em somente leitura</h4>
+          <p>O assistente recebe 18 ferramentas, todas de consulta.</p>
+          <p class="call"><code>OBSIDIAN_READ_ONLY</code> <span>true</span></p>
+        </li>
+        <li class="step" data-step>
+          <h4>Um pedido de escrita não passa</h4>
+          <p class="say">Crie a escala de rega.</p>
+          <p>A ferramenta de criar notas não existe nesse modo.</p>
+        </li>
+        <li class="step" data-step>
+          <h4>Você libera</h4>
+          <p>Remova a variável da configuração e reinicie o aplicativo. As outras 14 ferramentas aparecem.</p>
+        </li>
+        <li class="step" data-step>
+          <h4>A nota é criada</h4>
+          <p>Se já houver uma nota com esse nome, ela só é substituída com um pedido explícito.</p>
+          <p class="call"><code>create_note</code> <span>Projetos/Escala de rega.md</span></p>
+        </li>
+      </ol>
+      <figure><img src="/assets/escala.webp" width="1084" height="978" loading="lazy" alt="Nota “Escala de rega” no Obsidian, com uma tabela de turnos por canteiro e um link para a reunião de origem."></figure>
+    </section>
+    </div>
+  </div>
+</div>
+
+<section class="features" id="funcionalidades" aria-labelledby="func">
+  <h2 id="func">Funcionalidades</h2>
+  <dl>
+    <div>
+      <dt>Leitura</dt>
+      <dd>
+        <p>Busca, notas, tarefas, tags, propriedades, links, notas órfãs, modelos e nota diária.</p>
+        <p class="tools"><code>search_notes</code> <code>search_notes_context</code> <code>read_note</code> <code>list_files</code> <code>list_folders</code> <code>get_outline</code> <code>get_backlinks</code> <code>get_links</code> <code>list_unresolved_links</code> <code>list_orphans</code> <code>list_tags</code> <code>get_properties</code> <code>list_tasks</code> <code>list_templates</code> <code>read_daily_note</code></p>
+      </dd>
+    </div>
+    <div>
+      <dt>Escrita</dt>
+      <dd>
+        <p>Criar e completar notas, mudar propriedades, marcar tarefas, mover e renomear.</p>
+        <p class="tools"><code>create_note</code> <code>append_to_note</code> <code>prepend_to_note</code> <code>set_property</code> <code>remove_property</code> <code>set_task_status</code> <code>append_to_daily_note</code> <code>move_note</code> <code>rename_note</code></p>
+      </dd>
+    </div>
+    <div>
+      <dt>Exclusão</dt>
+      <dd>
+        <p>Somente para a lixeira. Não há exclusão permanente.</p>
+        <p class="tools"><code>trash_note</code></p>
+      </dd>
+    </div>
+    <div>
+      <dt>Excalidraw</dt>
+      <dd>
+        <p>Ler, criar, abrir, editar e exportar desenhos. A edição é recusada se o desenho mudou desde a última leitura.</p>
+        <p class="tools"><code>excalidraw_info</code> <code>excalidraw_inspect</code> <code>excalidraw_verify_save</code> <code>excalidraw_create</code> <code>excalidraw_open</code> <code>excalidraw_edit</code> <code>excalidraw_export</code></p>
+      </dd>
+    </div>
+    <div>
+      <dt>Fora do alcance</dt>
+      <dd><p>O servidor não oferece comando genérico, execução de scripts nem gerenciamento de plugins e temas.</p></dd>
+    </div>
+  </dl>
+</section>
+
+<section class="faq" id="perguntas" aria-labelledby="faq">
+  <h2 id="faq">Perguntas frequentes</h2>
+  <div>
+    <details>
+      <summary>Minhas notas saem do computador?</summary>
+      <p>O servidor roda na sua máquina, mas o conteúdo lido vai para o modelo que você usa. Não aponte para um vault com dados que não possam sair dela.</p>
+    </details>
+    <details>
+      <summary>O assistente perde o acesso aos meus outros arquivos?</summary>
+      <p>Não. O servidor limita o que passa por ele. Se o aplicativo já tem acesso a arquivos, como o Claude Code, esse acesso continua e deve ser controlado no próprio aplicativo.</p>
+    </details>
+    <details>
+      <summary>Em quais aplicativos funciona?</summary>
+      <p>A documentação cobre o Claude Desktop e o Claude Code. O servidor é local e precisa de um aplicativo que execute servidores MCP no computador.</p>
+    </details>
+    <details>
+      <summary>O Obsidian precisa estar aberto?</summary>
+      <p>Sim. O servidor usa a linha de comando oficial do Obsidian, que conversa com o aplicativo aberto. Uma chamada também pode abrir o Obsidian ou o vault.</p>
+    </details>
+    <details>
+      <summary>Preciso do Excalidraw?</summary>
+      <p>Só para os desenhos. Sem o plugin, as demais ferramentas funcionam normalmente.</p>
+    </details>
+    <details>
+      <summary>Quais são os riscos?</summary>
+      <p>Com a escrita liberada, o assistente altera notas de verdade: tenha backup e teste antes em um vault separado. Uma nota também pode conter texto feito para manipular o assistente. Revise as ações antes de aprovar e prefira somente leitura para conteúdo de terceiros.</p>
+    </details>
+    <details>
+      <summary>Funciona em macOS e Linux?</summary>
+      <p>O servidor foi testado com o Obsidian real apenas no Windows. Em macOS e Linux, os testes usam uma versão simulada da linha de comando.</p>
+    </details>
+  </div>
+</section>
+
+<section class="install" id="instalar" aria-labelledby="inst">
+  <div class="install-head">
+    <h2 id="inst">Instalar</h2>
+    <p>Os exemplos começam em somente leitura. Troque <code>Meu Vault</code> pelo nome do seu vault.</p>
+    <h3>Antes de começar</h3>
+    <ul>
+      <li>Obsidian 1.12.7 ou mais recente, com a opção <strong>Configurações → Geral → Interface de linha de comando</strong> ativada.</li>
+      <li><a href="https://docs.astral.sh/uv/">uv</a>, que baixa e executa o servidor.</li>
+      <li>Para desenhos, plugin Excalidraw 2.29.1 ou mais recente.</li>
+    </ul>
+  </div>
+  <div class="install-code">
+    <h3 id="desk">Claude Desktop</h3>
+    <p>Em <strong>Configurações → Desenvolvedor → Editar configuração</strong>, adicione e reinicie o aplicativo.</p>
+    <div class="code"><pre tabindex="0" role="region" aria-labelledby="desk"><code>{
+  "mcpServers": {
+    "obsidian": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/barbieri97/obsidian-mcp", "obsidian-mcp"],
+      "env": {
+        "OBSIDIAN_VAULT": "Meu Vault",
+        "OBSIDIAN_READ_ONLY": "true"
+      }
+    }
+  }
+}</code></pre><button type="button" class="copy" aria-label="Copiar configuração do Claude Desktop" hidden>Copiar</button></div>
+    <h3 id="code">Claude Code</h3>
+    <div class="code wrap"><pre tabindex="0" role="region" aria-labelledby="code"><code>claude mcp add obsidian -e OBSIDIAN_VAULT="Meu Vault" -e OBSIDIAN_READ_ONLY=true -- uvx --from git+https://github.com/barbieri97/obsidian-mcp obsidian-mcp</code></pre><button type="button" class="copy" aria-label="Copiar comando do Claude Code" hidden>Copiar</button></div>
+    <p><a href="https://github.com/barbieri97/obsidian-mcp#readme">Ver a documentação completa</a></p>
+  </div>
+  <p class="sr" role="status" id="copiado"></p>
+</section>
+
+</main>
+
+<footer>
+  <p>Código aberto, licença MIT. Projeto independente, sem vínculo com o Obsidian, o Excalidraw ou a Anthropic.</p>
+  <p><a href="https://github.com/barbieri97/obsidian-mcp">GitHub</a></p>
+</footer>
+</body>
+</html>
