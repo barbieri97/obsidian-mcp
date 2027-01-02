@@ -22,7 +22,7 @@ Abra <http://localhost:8000>. Abrir o `index.html` direto do disco não funciona
 
 O `ignoreCommand` cancela a publicação quando nada mudou em `site/`. Ele roda dentro do Root Directory, por isso compara só esta pasta.
 
-Depois de definir o domínio, troque no `index.html` o valor de `og:image` pela URL completa (`https://dominio/assets/og.png`) e acrescente `og:url` e `<link rel="canonical">`. Parte das redes sociais ignora imagens com caminho relativo.
+O site está em <https://obsidian-mcp-sigma.vercel.app>. Se o domínio mudar, atualize no `index.html` os três endereços completos: `canonical`, `og:url` e `og:image`.
 
 ## Estrutura
 
